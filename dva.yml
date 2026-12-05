@@ -1,0 +1,20 @@
+ci:
+  profiles:
+    github-test:
+      description: Go tests with coverage
+      timeout: 25m
+      steps:
+        - name: test
+          run: make test
+    check:
+      description: Formatting, lint, and Go tests
+      timeout: 25m
+      steps:
+        - name: format
+          run: make format-check
+        - name: lint
+          run: make lint-check
+          depends_on: [format]
+        - name: test
+          run: make test
+          depends_on: [lint]

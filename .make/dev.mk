@@ -36,9 +36,7 @@ logs:                         ## show recent log files
 # Recursive invocations keep these checks ordered and fail fast even with -j.
 # Unlike dev, this entrypoint checks formatting without rewriting source files.
 check: ## check formatting, lint, tests, and the Make entrypoint contract
-	+$(MAKE) format-check
-	+$(MAKE) lint-check
-	+$(MAKE) test
+	dva ci check
 	+$(MAKE) make-contract-test
 
 make-contract-test: ## test Make goal dispatch and check-stage failure propagation

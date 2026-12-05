@@ -21,7 +21,7 @@ cleanup() {
         find "$fixture/repo" -print > "$fixture/cleanup-paths"
         rm -rf -- "$fixture/repo"
     fi
-    rm -f -- "$fixture/override.mk" "$fixture/go" "$fixture/formatter" \
+    rm -f -- "$fixture/override.mk" "$fixture/go" "$fixture/dva" "$fixture/formatter" \
         "$fixture/trace" "$fixture/stdout" "$fixture/stderr" "$fixture/sample.go" \
         "$fixture/second.go" "$fixture/gofmt" "$fixture/diff.mk" "$fixture/cleanup-paths"
     rmdir -- "$fixture"
@@ -47,7 +47,15 @@ if [ -n "$CONTRACT_FORMATTER_FAIL" ] && [ "$*" = "$CONTRACT_FORMATTER_FAIL" ]; t
     exit 23
 fi
 EOF
-chmod +x "$fixture/go" "$fixture/formatter"
+cat > "$fixture/dva" <<'EOF'
+#!/bin/sh
+printf 'dva:%s\n' "$*" >> "$CONTRACT_TRACE"
+if [ "$CONTRACT_FAIL_STAGE" = 'dva:ci check' ]; then
+    echo 'contract-stage-failure:dva:ci check' >&2
+    exit 23
+fi
+EOF
+chmod +x "$fixture/go" "$fixture/dva" "$fixture/formatter"
 export PATH="$fixture:$PATH"
 printf 'package fixture\n' > "$fixture/sample.go"
 printf 'package fixture\n' > "$fixture/second.go"
@@ -99,10 +107,10 @@ expect_trace ""
 
 invoke -j4 check
 [ "$result" -eq 0 ]
-expect_trace $'format-check\nlint-check\ntest\nmake-contract-test'
+expect_trace $'dva:ci check\nmake-contract-test'
 
 expected=""
-for stage in format-check lint-check test make-contract-test; do
+for stage in 'dva:ci check' make-contract-test; do
     expected="${expected}${expected:+$'\n'}$stage"
     export CONTRACT_FAIL_STAGE="$stage"
     invoke -j4 check

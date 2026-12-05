@@ -3,9 +3,9 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [master, main, 'dev/**']
+    branches: [master, main, develop, 'dev/**']
   pull_request:
-    branches: [master, main]
+    branches: [master, main, develop]
 
 jobs:
   aws-recovery:
@@ -39,8 +39,19 @@ jobs:
           cache: true
       - name: Make contract regression
         run: make make-contract-test
+      - name: Install pinned DVA
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=dva_linux_amd64.tar.gz
+          curl -fsSL --retry 3 -o "$archive" "https://github.com/ScriptonBasestar/dva/releases/download/v0.4.4/$archive"
+          printf '%s  %s\n' 'd26fa2511edbfbd3a67c88f33e6180ab29fff5d8b8cf9e7e857d73d4f7d35f66' "$archive" | sha256sum -c
+          mkdir dva-bin
+          tar -xzf "$archive" -C dva-bin dva
+          test -x dva-bin/dva
+          printf '%s\n' "$PWD/dva-bin" >> "$GITHUB_PATH"
       - name: Test
-        run: make test
+        run: dva ci github-test
 
   lint:
     name: Lint
