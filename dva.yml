@@ -30,6 +30,7 @@ ci:
       - uses: test
         depends_on: [lint]
   full:
+    admission: {mode: when-policy-configured, class: heavy, priority: background, wait_timeout: 5m}
     timeout: 50m
     steps:
       - uses: go-vet
