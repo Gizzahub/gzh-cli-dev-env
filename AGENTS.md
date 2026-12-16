@@ -40,16 +40,16 @@ ______________________________________________________________________
 
 ## Top 10 Commands
 
-| Command                 | Purpose               | When to Use           |
-| ----------------------- | --------------------- | --------------------- |
-| `make build`            | Build library         | After changes         |
-| `make test`             | Run all tests         | Full test feedback    |
-| `make fmt && make lint` | Format + lint         | Go source feedback    |
-| `make dev`              | Quick dev cycle       | Rapid iteration       |
-| `make cover`            | Coverage report       | Check coverage        |
-| `go test ./pkg/... -v`  | Test specific package | Focused testing       |
-| `make clean`            | Clean artifacts       | Fresh start           |
-| `make info`             | Show project info     | Quick reference       |
+| Command                 | Purpose               | When to Use        |
+| ----------------------- | --------------------- | ------------------ |
+| `make build`            | Build library         | After changes      |
+| `make test`             | Run all tests         | Full test feedback |
+| `make fmt && make lint` | Format + lint         | Go source feedback |
+| `make dev`              | Quick dev cycle       | Rapid iteration    |
+| `make cover`            | Coverage report       | Check coverage     |
+| `go test ./pkg/... -v`  | Test specific package | Focused testing    |
+| `make clean`            | Clean artifacts       | Fresh start        |
+| `make info`             | Show project info     | Quick reference    |
 
 ______________________________________________________________________
 
