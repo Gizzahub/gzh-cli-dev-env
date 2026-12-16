@@ -43,8 +43,8 @@ ______________________________________________________________________
 | Command                 | Purpose               | When to Use           |
 | ----------------------- | --------------------- | --------------------- |
 | `make build`            | Build library         | After changes         |
-| `make test`             | Run all tests         | Pre-commit validation |
-| `make fmt && make lint` | Format + lint         | Before every commit   |
+| `make test`             | Run all tests         | Full test feedback    |
+| `make fmt && make lint` | Format + lint         | Go source feedback    |
 | `make dev`              | Quick dev cycle       | Rapid iteration       |
 | `make cover`            | Coverage report       | Check coverage        |
 | `go test ./pkg/... -v`  | Test specific package | Focused testing       |
@@ -85,7 +85,7 @@ ______________________________________________________________________
 ### DO
 
 - ✅ Use interfaces for all service implementations
-- ✅ Run `make fmt && make lint` before every commit
+- ✅ Select verification for the change using the CI declaration above
 - ✅ Maintain 80%+ test coverage for core logic
 - ✅ Keep pkg/ dependencies minimal (stdlib preferred)
 - ✅ Use context.Context for all operations
