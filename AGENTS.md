@@ -31,7 +31,7 @@ profile requires CE and checks resolved documentation references locally.
 
 **Library**: `gzh-cli-dev-env` (Development Environment Management)
 **Architecture**: Interface-driven design (follows gzh-cli-git pattern)
-**Go Version**: 1.26+ (development toolchain: 1.27.4; see `go.mod`)
+**Go Version**: 1.26+ (see the `toolchain` directive in `go.mod` for development and CI)
 **Main Branch**: `master`
 
 Core principle: ServiceSwitcher interface for unified cloud/container/SSH environment switching.
