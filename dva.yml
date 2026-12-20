@@ -8,18 +8,27 @@ ci:
     test:
       run: "make test"
     go-vet:
-      run: "go vet ./..."
+      run: &vetCommand "go vet ./..."
+    feedback-vet:
+      run: *vetCommand
+      environment: {GOMAXPROCS: "1", GOFLAGS: "-p=1", MAKEFLAGS: "-j1"}
     staged-diff:
       run: "git diff --cached --check"
   dev:
+    admission: {mode: when-policy-configured, class: light, priority: interactive, wait_timeout: 5m}
+    tool_jobs: 1
+    max_parallel: 1
     timeout: 5m
     steps:
-      - uses: go-vet
+      - uses: feedback-vet
   commit:
+    admission: {mode: when-policy-configured, class: light, priority: interactive, wait_timeout: 5m}
+    tool_jobs: 1
+    max_parallel: 1
     timeout: 5m
     steps:
       - uses: staged-diff
-      - uses: go-vet
+      - uses: feedback-vet
         depends_on: [staged-diff]
   integrate:
     timeout: 25m
