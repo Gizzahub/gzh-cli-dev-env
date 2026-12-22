@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "contract": {
+    "repository": "engineering-definer",
+    "revision": "6e3fcd1a3d54cc103d0aec32b03b8235f87fd202"
+  },
+  "modules": ["applications", "go"],
+  "components": [
+    {"id": "gzh-cli-dev-env", "type": "library", "languages": ["go"]}
+  ],
+  "verification": {
+    "go": {
+      "build": {"command": "make build"},
+      "static": {"command": "make lint-check"},
+      "structure": {"command": "go list -deps ./..."},
+      "test": {"command": "make test"}
+    }
+  }
+}
