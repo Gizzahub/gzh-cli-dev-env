@@ -1,19 +1,12 @@
 # gzh-cli-dev-env
 
-## Development workflow — user decision 2026-11-18
+## Development workflow
 
-- Use the CE task runtime for worktree lifecycle and integration:
-  `ce task run-doctor`, `run-start <card-id> --type <type>`, work and push in
-  the task worktree, `run-status`, then `run-finish` from the primary checkout.
-  `.ce/task-runtime.yaml` is the tracked declaration; worktree placement comes
-  from the machine's CE defaults. This replaces the 2026-11-06 plain-Git rule.
-- This repository keeps no task board. Its cards live only in the
-  gzh-cli-devbox board; name the run after that card's ID. `tasks/` is ignored
-  here; do not create cards or receipts in this repository.
-- Run the repository's applicable source checks and keep failures visible.
-  Documentation and workflow-only changes require diff checks and relevant
-  Markdown/configuration or workflow checks; do not require unrelated Go test
-  suites for prose edits.
+Agents follow `gzh-cli-devbox:AGENTS.md#development-workflow` for the shared
+board, worktree lifecycle and verification rules. Use this repository's
+`.ce/task-runtime.yaml` and keep cards and receipts in the DevBox.
+For documentation edits, check the diff and relevant links or configuration.
+
 - GitLab CI is not required to build, test, or contribute. GitHub Actions and
   server-side branch rules are separate and must still be respected where present.
 - Preserve in-file locked regions. Do not change machine-global installed tools
