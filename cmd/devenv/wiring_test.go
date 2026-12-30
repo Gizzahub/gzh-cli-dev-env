@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
+
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/environment"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/status"
 )
@@ -57,7 +59,7 @@ func TestNewRootCmd_SubcommandFlags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Find tui: %v", err)
 	}
-	if tuiCmd.Flags().Lookup("verbose") == nil {
+	if tuiCmd.InheritedFlags().Lookup("verbose") == nil {
 		t.Error("tui missing verbose flag")
 	}
 }
@@ -119,7 +121,7 @@ func TestCreateFormatter_Formats(t *testing.T) {
 }
 
 func TestRunStatusCmd_NoValidServices(t *testing.T) {
-	err := runStatusCmd([]string{"nope"}, "table", false, false, time.Second, false)
+	err := runStatusCmd([]string{"nope"}, cli.OutputOptions{Format: "table"}, false, false, time.Second, false)
 	if err == nil {
 		t.Fatal("expected error for no valid services")
 	}
@@ -129,7 +131,7 @@ func TestRunStatusCmd_NoValidServices(t *testing.T) {
 }
 
 func TestRunStatusCmd_InvalidFormat(t *testing.T) {
-	err := runStatusCmd([]string{"aws"}, "xml", false, false, time.Second, false)
+	err := runStatusCmd([]string{"aws"}, cli.OutputOptions{Format: "xml"}, false, false, time.Second, false)
 	if err == nil {
 		t.Fatal("expected invalid format error")
 	}
@@ -140,7 +142,7 @@ func TestRunStatusCmd_InvalidFormat(t *testing.T) {
 
 func TestRunStatusCmd_SingleCheckJSON(t *testing.T) {
 	out := captureStdout(t, func() {
-		err := runStatusCmd([]string{"azure", "ssh"}, "json", false, false, 2*time.Second, false)
+		err := runStatusCmd([]string{"azure", "ssh"}, cli.OutputOptions{Format: "json"}, false, false, 2*time.Second, false)
 		if err != nil {
 			t.Fatalf("runStatusCmd() error = %v", err)
 		}
@@ -152,7 +154,7 @@ func TestRunStatusCmd_SingleCheckJSON(t *testing.T) {
 
 func TestRunStatusCmd_TableFormat(t *testing.T) {
 	out := captureStdout(t, func() {
-		err := runStatusCmd([]string{"kubernetes"}, "table", false, false, 2*time.Second, false)
+		err := runStatusCmd([]string{"kubernetes"}, cli.OutputOptions{Format: "table"}, false, false, 2*time.Second, false)
 		if err != nil {
 			t.Fatalf("runStatusCmd() error = %v", err)
 		}

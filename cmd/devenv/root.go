@@ -5,11 +5,21 @@ package devenv
 
 import (
 	"github.com/spf13/cobra"
+
+	"github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // NewRootCmd creates the root command for development environment management.
 // This command is designed to be used directly or wrapped by a parent CLI.
 func NewRootCmd() *cobra.Command {
+	cmd := NewEmbeddedCmd()
+	var diagnostics cli.GlobalFlags
+	cli.AddGlobalV2Flags(cmd, &diagnostics)
+	return cmd
+}
+
+// NewEmbeddedCmd inherits the host command’s diagnostics.
+func NewEmbeddedCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "dev-env",
 		Short: "Manage development environment configurations",
@@ -36,5 +46,6 @@ Examples:
 	cmd.AddCommand(newTUICmd())
 	cmd.AddCommand(newSwitchAllCmd())
 
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }

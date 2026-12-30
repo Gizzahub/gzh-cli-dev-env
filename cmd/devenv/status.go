@@ -11,6 +11,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
+
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/aws"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/azure"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/docker"
@@ -24,7 +26,7 @@ import (
 func newStatusCmd() *cobra.Command {
 	var (
 		services    []string
-		format      string
+		output      cli.OutputV2Flags
 		checkHealth bool
 		watch       bool
 		timeout     time.Duration
@@ -66,14 +68,21 @@ Examples:
   # Show status without colors (for scripting)
   dev-env status --no-color`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runStatusCmd(services, format, checkHealth, watch, timeout, !noColor)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			if watch && options.Format != "text" {
+				return fmt.Errorf("--watch requires --output text")
+			}
+			return runStatusCmd(services, options, checkHealth, watch, timeout, !noColor)
 		},
 	}
 
 	cmd.Flags().StringSliceVarP(&services, "service", "s", nil, "Services to check (aws,gcp,azure,docker,kubernetes,ssh)")
-	cmd.Flags().StringVarP(&format, "format", "f", "table", "Output format (table,json,yaml)")
+	cli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().BoolVar(&checkHealth, "check-health", false, "Perform detailed health checks")
-	cmd.Flags().BoolVar(&watch, "watch", false, "Watch mode - continuously update status")
+	cmd.Flags().BoolVar(&watch, "watch", false, "Continuously update status (requires text output)")
 	cmd.Flags().DurationVar(&timeout, "timeout", 30*time.Second, "Timeout for status checks")
 	cmd.Flags().BoolVar(&noColor, "no-color", false, "Disable colored output")
 
@@ -81,7 +90,7 @@ Examples:
 }
 
 // runStatusCmd executes the status command.
-func runStatusCmd(services []string, format string, checkHealth, watch bool, timeout time.Duration, useColor bool) error {
+func runStatusCmd(services []string, options cli.OutputOptions, checkHealth, watch bool, timeout time.Duration, useColor bool) error {
 	ctx := context.Background()
 
 	// Create service checkers
@@ -94,11 +103,14 @@ func runStatusCmd(services []string, format string, checkHealth, watch bool, tim
 	collector := status.NewStatusCollector(checkers, timeout)
 
 	// Create formatter
-	formatter, err := createFormatter(format, useColor)
+	formatter, err := createFormatter(options.Format, useColor)
 	if err != nil {
 		return fmt.Errorf("invalid format: %w", err)
 	}
 
+	if options.Format == "json" {
+		formatter = status.NewStatusJSONFormatter(!options.Compact)
+	}
 	if watch {
 		return runWatchMode(ctx, collector, formatter, checkHealth, timeout)
 	}
@@ -145,7 +157,7 @@ func createServiceCheckers(services []string) []status.ServiceChecker {
 // createFormatter creates the appropriate output formatter.
 func createFormatter(format string, useColor bool) (status.StatusFormatter, error) {
 	switch strings.ToLower(format) {
-	case "table":
+	case "table", "text":
 		return status.NewStatusTableFormatter(useColor), nil
 	case "json":
 		return status.NewStatusJSONFormatter(true), nil

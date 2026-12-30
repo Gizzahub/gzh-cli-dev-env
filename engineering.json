@@ -2,7 +2,7 @@
   "schema_version": 2,
   "contract": {
     "repository": "engineering-definer",
-    "revision": "6e3fcd1a3d54cc103d0aec32b03b8235f87fd202"
+    "revision": "9b2abc0bc1328cd1693d1286ec952d7318633d16"
   },
   "modules": ["applications", "go"],
   "components": [

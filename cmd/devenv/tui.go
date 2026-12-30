@@ -11,6 +11,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
+
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/tui"
 )
 
@@ -53,8 +55,7 @@ Examples:
 		RunE:         runTUI,
 	}
 
-	cmd.Flags().BoolP("verbose", "v", false, "Enable verbose logging for debugging")
-
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }
 
