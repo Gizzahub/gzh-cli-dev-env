@@ -108,8 +108,8 @@ func runStatusCmd(services []string, options cli.OutputOptions, checkHealth, wat
 		return fmt.Errorf("invalid format: %w", err)
 	}
 
-	if options.Format == "json" {
-		formatter = status.NewStatusJSONFormatter(!options.Compact)
+	if options.Format == "json" || options.Format == "yaml" {
+		formatter = publicStatus{options}
 	}
 	if watch {
 		return runWatchMode(ctx, collector, formatter, checkHealth, timeout)
@@ -231,4 +231,28 @@ func runWatchMode(ctx context.Context, collector *status.StatusCollector, format
 			// Continue loop
 		}
 	}
+}
+
+// Machine output intentionally excludes account, context, command output
+// and free-form diagnostics, including errors returned by health checks.
+type publicStatus struct{ options cli.OutputOptions }
+
+func (f publicStatus) Format(services []status.ServiceStatus) (string, error) {
+	rows := make([]map[string]any, 0, len(services))
+	for _, service := range services {
+		item := map[string]any{"name": service.Name, "status": service.Status, "credentialsValid": service.Credentials.Valid}
+		if health := service.HealthCheck; health != nil {
+			item["health"] = health.Status
+			if !f.options.Summary {
+				item["checkedAt"] = health.CheckedAt
+				item["duration"] = health.Duration
+			}
+		}
+		rows = append(rows, item)
+	}
+	var out strings.Builder
+	if err := cli.NewOutput().SetWriter(&out).SetOptions(f.options).Print(rows); err != nil {
+		return "", fmt.Errorf("render status: %w", err)
+	}
+	return out.String(), nil
 }
